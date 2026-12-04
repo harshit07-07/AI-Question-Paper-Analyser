@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Question Paper Analyser</title>
+<style>
+:root{--bg:#f3f5f1;--sf:#fff;--tx:#17211b;--mu:#5d6b62;--bd:#d8dfd9;--ac:#1f6b4f;--ac2:#e0a526;--c1:#1f6b4f;--c2:#e0a526;--c3:#3b6ea8;--c4:#b5533c;--c5:#7a5aa6;--c6:#4a9a9a;--hi:#fff4d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--sf:#1a241e;--tx:#e8efe9;--mu:#9bab9f;--bd:#2c3a31;--ac:#5cc79b;--ac2:#e8b84a;--c1:#5cc79b;--c3:#6ea6e0;--c4:#e08a74;--c5:#a88ad6;--c6:#6fc4c4;--hi:#3a3216;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a15;--sf:#1a241e;--tx:#e8efe9;--mu:#9bab9f;--bd:#2c3a31;--ac:#5cc79b;--ac2:#e8b84a;--c1:#5cc79b;--c3:#6ea6e0;--c4:#e08a74;--c5:#a88ad6;--c6:#6fc4c4;--hi:#3a3216;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.55 "Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0;line-height:1.2}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:28px}.sub{color:var(--mu);margin:4px 0 0;max-width:60ch}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+textarea{width:100%;min-height:200px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.map{min-height:80px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input[type=number]{font:inherit;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:7px 12px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.p{color:#0c1a13}}
+:root[data-theme="dark"] button.p{color:#0c1a13}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+label.l{font-size:13px;color:var(--mu);display:block;margin:10px 0 4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:6px 0 14px;overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 14px;white-space:nowrap;color:var(--mu)}
+.tabs button.on{color:var(--tx);border-color:var(--ac);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.stat b{font:700 26px Georgia,serif;display:block}.stat span{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) 1fr 52px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--c1)}
+.bar .t{background:var(--bd);border-radius:4px}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar span:last-child{text-align:right;color:var(--mu)}
+.donut{width:130px;height:130px;border-radius:50%;flex:none;position:relative}
+.donut:after{content:"";position:absolute;inset:28px;background:var(--sf);border-radius:50%}
+.leg div{display:flex;gap:6px;align-items:center;font-size:14px}.leg u{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:13px}
+.tag{display:inline-block;border:1px solid var(--bd);border-radius:20px;padding:1px 9px;font-size:12px;margin:0 4px 4px 0;color:var(--mu)}
+.tag.hot{background:var(--hi);border-color:var(--ac2);color:var(--tx);font-weight:600}
+.grp{border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--sf)}
+.grp.hot{border-color:var(--ac2);border-width:2px}
+.grp ul{margin:8px 0 0;padding-left:18px;color:var(--mu);font-size:14px}
+.ins{border-left:4px solid var(--ac);padding:4px 12px;margin:10px 0}
+.muted{color:var(--mu)}
+.hide{display:none}
+#out{min-height:140px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.filters div{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mu)}
+</style></head>
+<body><div class="wrap">
+<header><div><h1>AI Question Paper Analyser</h1>
+<p class="sub">Paste past papers, press Analyze, and see which topics carry the marks and which questions keep coming back.</p></div>
+<button id="theme" aria-label="Toggle theme">Dark / light</button></header>
+
+<section class="card">
+<div class="row" style="justify-content:space-between"><b>Question papers</b>
+<span class="row"><button id="sample">Load sample papers</button><button id="clear">Clear</button></span></div>
+<label class="l" for="inp">Start each paper with a year line such as “=== 2023 ===”. Marks can be written as [5M], (10 marks) or in a section line like “Section B – 5 marks each”. OR blocks and sub-parts like 6(a) are handled.</label>
+<textarea id="inp" placeholder="Paste questions here…"></textarea>
+<label class="l" for="map">Topic map (optional). One topic per line as “Topic: keyword, keyword”. Leave empty to auto-group questions by similarity.</label>
+<textarea id="map" class="map" placeholder="Normalization: normal, 1nf, 2nf, 3nf, bcnf, dependency"></textarea>
+<div class="row" style="margin-top:12px"><button class="p" id="go">Analyze papers</button><span id="msg" class="muted"></span></div>
+</section>
+
+<div id="res" class="hide">
+<div class="tabs" id="tabs">
+<button data-t="ov" class="on">Overview</button><button data-t="tp">Topic weightage</button><button data-t="rq">Repeated questions</button><button data-t="st">Exam strategy</button></div>
+<div class="filters" id="flt">
+<div>Question length<select id="fm"><option value="">All</option><option>Short</option><option>Medium</option><option>Long</option></select></div>
+<div>Topic<select id="ft"><option value="">All topics</option></select></div>
+<div>Min. times asked<input type="number" id="ff" min="1" value="1" style="width:80px"></div>
+<div class="row" style="margin-left:auto"><button id="emd">Copy as Markdown</button><button id="ecsv">Copy as CSV</button></div></div>
+<div id="exp" class="card hide"><b id="expt">Export</b><p class="muted" style="margin:4px 0 8px">Select all and copy if the clipboard button was blocked by your browser.</p><textarea id="out" readonly></textarea></div>
+<div id="v"></div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const COL=["--c1","--c2","--c3","--c4","--c5","--c6"];
+const SAMPLE=`=== 2022 ===
+Section A – 2 marks each
+Q1. Define primary key and foreign key.
+Q2. What is a deadlock in DBMS?
+Q3. State the ACID properties of a transaction.
+Section B – 5 marks each
+Q4. Explain 2NF and 3NF with suitable examples. (5 marks)
+Q5. Differentiate between B-tree and B+ tree indexing. [5M]
+Q6(a) Explain the two-phase locking protocol. [5M]
+OR
+Q6(b) Discuss timestamp ordering concurrency control. [5M]
+Section C – 10 marks each
+Q7. Normalize the given relation up to BCNF and justify each step using functional dependencies. [10M]
+Q8. Write SQL queries for joins, group by and nested subqueries on an employee-department schema. (10 marks)
+Q9. Explain the ER model and convert an ER diagram into a relational schema. [10M]
+
+=== 2023 ===
+Section A (2 marks each)
+1. Define foreign key and primary key.
+2. What is a deadlock?
+3. List the ACID properties of transactions.
+Section B (5 marks each)
+4. Describe 3NF and BCNF with examples.
+5. Explain B+ tree indexing and its advantages.
+6(a) Describe the two phase locking protocol and its variants.
+OR
+6(b) Explain recovery using write-ahead logging and checkpoints.
+Section C (10 marks each)
+7. Analyze the schema for functional dependencies and normalize it up to BCNF with justification. [10M]
+8. Write SQL queries involving joins, aggregate functions and subqueries for a university database. [10M]
+9. Draw an ER diagram for a hospital system and map it to relational tables. [10M]
+
+=== 2024 ===
+Section A – 2 marks each
+Q1. Define candidate key and primary key.
+Q2. What is deadlock and how can it be prevented?
+Q3. What are ACID properties?
+Section B – 5 marks each
+Q4. Explain 2NF, 3NF and BCNF with examples. [5M]
+Q5. Explain B+ tree index structure with an example. [5M]
+Q6. Discuss shadow paging and log-based recovery. [5M]
+Section C – 10 marks each
+Q7. Normalize a given relation to BCNF, showing functional dependencies at each step. [10M]
+Q8. Write SQL queries using joins and subqueries for a library database. [10M]
+Q9. Analyze serializability and conflict equivalence with a schedule; compare 2PL and timestamp protocols. [10M]`;
+const SMAP=`Normalization: normal, 1nf, 2nf, 3nf, bcnf, dependenc
+Keys & ER Model: primary key, foreign key, candidate key, er diagram, er model, relational schema
+Transactions & Concurrency: acid, deadlock, locking, 2pl, timestamp, serializab, concurrency, schedule
+Indexing: b-tree, b+ tree, index
+Recovery: recovery, logging, checkpoint, shadow
+SQL: sql, join, subquer, query, queries`;
+const SW=new Set("a an the of in on and or to for with is are was be by as at from that this these those what which how why when explain define describe discuss write short note notes briefly state list give differentiate between compare any following answer question marks mark using example examples suitable also its it their can each given show showing involving".split(" "));
+const stem=w=>w.length>4?w.replace(/ies$/,"y").replace(/(ing|ed|es|s)$/,""):w;
+const tok=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1&&!SW.has(w)).map(stem);
+const HDR=/^[\s=#*\-]*(?:(?:year|paper|exam)\s*[:\-]?\s*)?((?:19|20)\d\d[^\n]{0,12}?|paper\s*\d+)[\s=#*\-]*$/i;
+const SEC=/^\s*(?:section|part)\b.*?(?:(\d+)\s*(?:marks?|m)\b)?\s*.*$/i;
+const START=/^\s*(?:q(?:uestion)?\.?\s*\d+\s*(?:\(\w+\)|[a-z]\b)?|\d+\s*\(\w+\)|\d+\s*[.)]|\(\w{1,3}\)|[a-z]\))\s*[.):\-–]?\s*/i;
+const MK=/\[\s*(\d+)\s*(?:m|marks?)?\s*\]|\(\s*(\d+)\s*(?:m|marks?)\s*\)|\b(\d+)\s*(?:marks?|m)\b/i;
+function parse(raw){
+  const papers=[];let cur=null,def=null,alt=false,last=null;
+  const np=n=>{cur={name:n,qs:[]};papers.push(cur);def=null;last=null};
+  const fin=()=>{};
+  for(const ln of raw.split(/\r?\n/)){
+    const l=ln.trim();if(!l)continue;
+    let m=l.length<40&&l.match(HDR);if(m){np(m[1].trim());continue}
+    if(/^(section|part)\b/i.test(l)&&!START.test(l)){const d=l.match(/(\d+)\s*(?:marks?|m)\b/i);if(d)def=+d[1];continue}
+    if(/^[\s\-–—(]*or[\s\-–—)]*$/i.test(l)){alt=true;continue}
+    if(!cur)np("Paper 1");
+    const s=l.match(START);
+    if(s&&l.slice(s[0].length).trim().length>3){
+      const q={label:s[0].trim().replace(/[.):\-–]+$/,""),text:l.slice(s[0].length),alt};alt=false;cur.qs.push(q);last=q;
+    }else if(last)last.text+=" "+l;
+  }
+  const qs=[];
+  papers.forEach(p=>p.qs.forEach(q=>{
+    const m=q.text.match(MK);let mk=m?+(m[1]||m[2]||m[3]):null;
+    q.text=q.text.replace(MK,"").replace(/\s+/g," ").trim();
+    q.marks=mk;q.paper=p.name;qs.push(q)}));
+  // second pass: inherit marks from section lines / neighbours
+  const rd=raw.split(/\r?\n/);let pn=null,d=null;const dm={};
+  rd.forEach(l=>{l=l.trim();const h=l.length<40&&l.match(HDR);if(h){pn=h[1].trim();d=null;return}
+    if(/^(section|part)\b/i.test(l)&&!START.test(l)){const x=l.match(/(\d+)\s*(?:marks?|m)\b/i);d=x?+x[1]:null;return}
+    if(START.test(l)&&MK.test(l)===false){(dm[pn||"Paper 1"]=dm[pn||"Paper 1"]||[]).push(d)}else if(START.test(l)){(dm[pn||"Paper 1"]=dm[pn||"Paper 1"]||[]).push(d)}});
+  const idx={};
+  qs.forEach(q=>{const a=dm[q.paper]||[];const i=idx[q.paper]=(idx[q.paper]||0);idx[q.paper]++;if(q.marks==null)q.marks=a[i]||5});
+  return qs.filter(q=>q.text.length>6);
+}
+const fmt=m=>m<=2?"Short":m<=6?"Medium":"Long";
+function bloom(t){t=t.toLowerCase();
+  if(/analy|derive|evaluat|justif|critic|prove|case study|optimi|serializab/.test(t))return"Analyze";
+  if(/solve|write .*(sql|quer|program)|implement|comput|calculat|design|apply|illustrat|draw|normaliz|convert|construct|\bmap\b/.test(t))return"Apply";
+  if(/explain|describe|discuss|differentiat|compar|summar|classif|distinguish/.test(t))return"Understand";
+  return"Remember"}
+const cos=(a,b)=>{let s=0;const[x,y]=a.size<b.size?[a,b]:[b,a];x.forEach((v,k)=>{if(y.has(k))s+=v*y.get(k)});return s};
+let S=null;
+function analyze(){
+  const qs=parse($("inp").value);
+  if(!qs.length){$("msg").textContent="No questions found. Add lines like “Q1. Define … [2M]” under a year header.";return}
+  $("msg").textContent="";
+  const N=qs.length,df={};
+  qs.forEach(q=>{q.tk=tok(q.text);new Set(q.tk).forEach(w=>df[w]=(df[w]||0)+1)});
+  qs.forEach(q=>{const v=new Map();q.tk.forEach(w=>v.set(w,(v.get(w)||0)+1));let n=0;v.forEach((c,w)=>{const x=c*Math.log(1+N/df[w]);v.set(w,x);n+=x*x});n=Math.sqrt(n)||1;v.forEach((x,w)=>v.set(w,x/n));q.v=v;
+    q.fmt=fmt(q.marks);q.bloom=bloom(q.text)});
+  // topics
+  const mapLines=$("map").value.split(/\r?\n/).map(l=>l.split(":")).filter(a=>a.length>1&&a[1].trim()).map(a=>({n:a[0].trim(),k:a.slice(1).join(":").toLowerCase().split(",").map(s=>s.trim()).filter(Boolean)}));
+  if(mapLines.length){qs.forEach(q=>{const t=q.text.toLowerCase();let b=null,bs=0;mapLines.forEach(m=>{const s=m.k.filter(k=>t.includes(k)).length;if(s>bs){bs=s;b=m.n}});q.topic=b||"Other"})}
+  else{const cl=[];qs.forEach(q=>{let b=null,bs=.22;cl.forEach(c=>{const s=cos(q.v,c.cen)/(Math.sqrt(cos(c.cen,c.cen))||1);if(s>bs){bs=s;b=c}});
+      if(!b){b={cen:new Map(),m:[]};cl.push(b)}b.m.push(q);q.v.forEach((x,w)=>b.cen.set(w,(b.cen.get(w)||0)+x))});
+    cl.forEach((c,i)=>{const top=[...c.cen].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);const nm=top.length?top.join(" / "):"Misc";c.m.forEach(q=>q.topic=nm)})}
+  // repeated groups
+  const par=qs.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(qs[i].paper!==qs[j].paper&&cos(qs[i].v,qs[j].v)>=.45)par[f(i)]=f(j);
+  const gm={};qs.forEach((q,i)=>(gm[f(i)]=gm[f(i)]||[]).push(q));
+  const np=new Set(qs.map(q=>q.paper)).size;
+  const groups=Object.values(gm).map(m=>{const ys=[...new Set(m.map(q=>q.paper))];const avg=m.reduce((s,q)=>s+q.marks,0)/m.length;
+    const lead=m.slice().sort((a,b)=>b.text.length-a.text.length)[0];
+    return{m,ys,freq:ys.length,avg,topic:lead.topic,lead,fmt:fmt(avg),score:ys.length*10+avg,
+      lvl:np>1&&ys.length>=Math.ceil(np*.66)&&ys.length>=2?"Most expected":ys.length>=2?"High priority":"Asked once"}}).sort((a,b)=>b.score-a.score);
+  groups.forEach(g=>g.m.forEach(q=>q.freq=g.freq));
+  S={qs,groups,np,papers:[...new Set(qs.map(q=>q.paper))]};
+  const ts=[...new Set(qs.map(q=>q.topic))].sort();
+  $("ft").innerHTML='<option value="">All topics</option>'+ts.map(t=>`<option>${esc(t)}</option>`).join("");
+  $("res").classList.remove("hide");render();
+}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function filt(){const m=$("fm").value,t=$("ft").value,f=+$("ff").value||1;
+  return S.qs.filter(q=>(!m||q.fmt===m)&&(!t||q.topic===t)&&q.freq>=f)}
+function tstats(qs){const T={},tot=qs.reduce((s,q)=>s+q.marks,0);
+  qs.forEach(q=>{const t=T[q.topic]=T[q.topic]||{n:q.topic,c:0,mk:0,lg:0,ps:new Set(),rep:0};t.c++;t.mk+=q.marks;if(q.fmt==="Long")t.lg+=q.marks;t.ps.add(q.paper);if(q.freq>1)t.rep++});
+  return{tot,rows:Object.values(T).sort((a,b)=>b.mk-a.mk||b.c-a.c)}}
+const bars=(rows,tot,i0)=>rows.map((r,i)=>`<div class="bar"><span title="${esc(r[0])}">${esc(r[0])}</span><span class="t"><i style="width:${pct(r[1],tot)}%;background:var(${COL[(i+(i0||0))%6]})"></i></span><span>${pct(r[1],tot)}%</span></div>`).join("");
+function donut(o,tot){let a=0;const st=Object.entries(o).filter(e=>e[1]>0).map(([k,v],i)=>{const s=a;a+=v/tot*100;return`var(${COL[i%6]}) ${s}% ${a}%`}).join(",");
+  return`<div class="row"><div class="donut" style="background:conic-gradient(${st||"var(--bd) 0 100%"})"></div><div class="leg">${Object.entries(o).map(([k,v],i)=>`<div><u style="background:var(${COL[i%6]})"></u>${k}: ${v} marks (${pct(v,tot)}%)</div>`).join("")}</div></div>`}
+let tab="ov";
+function render(){
+  $("flt").classList.toggle("hide",tab==="st");
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  const qs=filt(),{tot,rows}=tstats(qs),v=$("v");
+  if(tab==="st")return v.innerHTML=strategy();
+  if(!qs.length)return v.innerHTML='<div class="card muted">No questions match these filters. Loosen them to see results.</div>';
+  if(tab==="ov"){
+    const F={Short:0,Medium:0,Long:0},B={Remember:0,Understand:0,Apply:0,Analyze:0};qs.forEach(q=>{F[q.fmt]+=q.marks;B[q.bloom]+=q.marks});
+    const rep=S.groups.filter(g=>g.freq>1).length;
+    v.innerHTML=`<div class="stats"><div class="stat"><b>${S.np}</b><span>papers</span></div><div class="stat"><b>${qs.length}</b><span>questions</span></div><div class="stat"><b>${tot}</b><span>total marks</span></div><div class="stat"><b>${rows.length}</b><span>topics</span></div><div class="stat"><b>${rep}</b><span>repeated patterns</span></div></div>
+    <div class="grid"><div class="card"><h3>Marks by topic</h3><div style="margin-top:8px">${bars(rows.slice(0,10).map(r=>[r.n,r.mk]),tot)}</div></div>
+    <div class="card"><h3>Question length</h3><div style="margin-top:12px">${donut(F,tot)}</div></div>
+    <div class="card"><h3>Bloom’s taxonomy level</h3><div style="margin-top:8px">${bars(Object.entries(B),tot,2)}</div></div>
+    <div class="card"><h3>Marks per paper</h3><div style="margin-top:8px">${bars(S.papers.map(p=>[p,qs.filter(q=>q.paper===p).reduce((s,q)=>s+q.marks,0)]),tot,4)}</div></div></div>`}
+  if(tab==="tp")v.innerHTML=`<div class="card tw"><table><thead><tr><th>#</th><th>Topic</th><th>Marks</th><th>Weightage</th><th>Questions</th><th>Long-answer marks</th><th>Papers</th><th>Repeated</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.n)}</b></td><td>${r.mk}</td><td style="min-width:130px"><div class="bar" style="grid-template-columns:1fr 40px;margin:0"><span class="t"><i style="width:${pct(r.mk,tot)}%"></i></span><span>${pct(r.mk,tot)}%</span></div></td><td>${r.c}</td><td>${r.lg}</td><td>${r.ps.size}/${S.np}</td><td>${r.rep}</td></tr>`).join("")}</tbody></table></div>`;
+  if(tab==="rq"){
+    const set=new Set(qs),gs=S.groups.map(g=>({...g,m:g.m.filter(q=>set.has(q))})).filter(g=>g.m.length);
+    v.innerHTML=gs.map(g=>`<div class="grp ${g.lvl==="Most expected"?"hot":""}"><div class="row" style="justify-content:space-between"><b>${esc(g.lead.text)}</b><span class="tag ${g.freq>1?"hot":""}">${g.lvl}</span></div>
+    <div style="margin-top:6px"><span class="tag">Asked in ${g.freq} of ${S.np} papers</span><span class="tag">${esc(g.topic)}</span><span class="tag">~${Math.round(g.avg)} marks · ${g.fmt}</span><span class="tag">${g.lead.bloom}</span></div>
+    ${g.m.length>1?`<ul>${g.m.map(q=>`<li>${esc(q.paper)}, ${esc(q.label)}${q.alt?" (OR option)":""}: ${esc(q.text)}</li>`).join("")}</ul>`:""}</div>`).join("")}
+}
+function strategy(){
+  const qs=S.qs,{tot,rows}=tstats(qs),L=qs.filter(q=>q.fmt==="Long"),lt=L.reduce((s,q)=>s+q.marks,0);
+  const lg=rows.slice().sort((a,b)=>b.lg-a.lg).filter(r=>r.lg>0).slice(0,2);
+  let cum=0,k=0;for(const r of rows){cum+=r.mk;k++;if(cum/tot>=.8)break}
+  const B={};qs.forEach(q=>B[q.bloom]=(B[q.bloom]||0)+q.marks);
+  const ap=pct((B.Apply||0)+(B.Analyze||0),tot),sh=pct(qs.filter(q=>q.fmt==="Short").reduce((s,q)=>s+q.marks,0),tot);
+  const hot=S.groups.filter(g=>g.lvl==="Most expected"),alts=qs.filter(q=>q.alt).length;
+  let c2=0;const tier=rows.map(r=>{const pre=c2/tot;c2+=r.mk;return{...r,t:pre<.5?"Must do":pre<.8?"Should do":"If time permits"}});
+  const I=[];
+  if(lg.length)I.push(`${lg.map(r=>esc(r.n)).join(" and ")} account${lg.length>1?"":"s"} for ${pct(lg.reduce((s,r)=>s+r.lg,0),lt)}% of long-answer marks. Prepare full, structured answers for ${lg.length>1?"these":"this"} first.`);
+  I.push(`The top ${k} of ${rows.length} topics cover about ${pct(cum,tot)}% of all marks. Start your revision there.`);
+  I.push(hot.length?`${hot.length} question pattern${hot.length>1?"s have":" has"} appeared in most papers: ${hot.slice(0,3).map(g=>"“"+esc(g.lead.text.slice(0,60))+(g.lead.text.length>60?"…":"")+"”").join("; ")}. Treat them as near-certain.`:`${S.groups.filter(g=>g.freq>1).length} patterns repeated across papers. Check the Repeated questions tab for the list.`);
+  I.push(`${ap}% of marks ask you to apply or analyze, so practise solved problems, not only theory.`+(sh>=15?` Short questions give ${sh}% of marks, so definitions are quick wins.`:""));
+  if(alts)I.push(`${alts} questions came as OR alternatives. You can often skip one option, so master the one you know best.`);
+  return`<div class="card"><h3>Insights</h3>${I.map(t=>`<div class="ins">${t}</div>`).join("")}</div>
+  <div class="card tw"><h3>Revision priority</h3><table style="margin-top:8px"><thead><tr><th>Topic</th><th>Weightage</th><th>Priority</th><th>Suggested focus</th></tr></thead><tbody>${tier.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td>${pct(r.mk,tot)}%</td><td><span class="tag ${r.t==="Must do"?"hot":""}">${r.t}</span></td><td class="muted">${r.lg>0?"Long answers, derivations, practice problems":"Definitions and short notes"}</td></tr>`).join("")}</tbody></table></div>`}
+// exports
+function exportMD(){const{tot,rows}=tstats(S.qs);let o=`# Revision checklist\n\n## Topics by weightage\n`;
+  rows.forEach(r=>o+=`- [ ] **${r.n}**: ${pct(r.mk,tot)}% of marks (${r.mk} marks, ${r.c} questions)\n`);
+  o+=`\n## Repeated and expected questions\n`;S.groups.filter(g=>g.freq>1).forEach(g=>o+=`- [ ] ${g.lead.text} (${g.freq}/${S.np} papers, ~${Math.round(g.avg)} marks, ${g.topic}, ${g.lvl})\n`);return o}
+function exportCSV(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  return["Paper,Question,Marks,Format,Bloom,Topic,Times asked,Text",...filt().map(x=>[x.paper,x.label,x.marks,x.fmt,x.bloom,x.topic,x.freq,x.text].map(q).join(","))].join("\n")}
+async function show(t,s,l){$("exp").classList.remove("hide");$("expt").textContent=l;$("out").value=s;$("out").select();
+  try{await navigator.clipboard.writeText(s);$("expt").textContent=l+" (copied)"}catch(e){}}
+$("emd").onclick=()=>S&&show("md",exportMD(),"Markdown checklist");
+$("ecsv").onclick=()=>S&&show("csv",exportCSV(),"CSV of filtered questions");
+$("go").onclick=analyze;
+$("sample").onclick=()=>{$("inp").value=SAMPLE;$("map").value=SMAP;analyze()};
+$("clear").onclick=()=>{$("inp").value="";$("map").value="";$("res").classList.add("hide");S=null;$("msg").textContent=""};
+$("tabs").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;render()}};
+["fm","ft","ff"].forEach(i=>$(i).onchange=()=>S&&render());$("ff").oninput=()=>S&&render();
+$("theme").onclick=()=>{const r=document.documentElement,d=matchMedia("(prefers-color-scheme: dark)").matches;
+  const cur=r.dataset.theme||(d?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark"};
+</script></body></html>
